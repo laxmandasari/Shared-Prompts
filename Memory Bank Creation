@@ -1,0 +1,196 @@
+@workspace Analyse the entire codebase and generate a memory-bank/projectbrief.md file.
+
+This file must cover:
+- The service name and its single-sentence purpose
+- The core domain responsibility (what business problem it solves)
+- Service type (domain service, API gateway, etc.)
+- Primary consumers of this service
+- High-level business rules you can infer from the domain logic and validation code
+- Any regulatory or compliance context visible in the code (e.g. audit fields, immutability patterns)
+
+Format it as clean Markdown. Be specific — use actual class names, method names, and 
+field names from the code as evidence for your conclusions. Do not invent anything 
+not visible in the codebase.
+
+
+@workspace Analyse the codebase and generate a memory-bank/productContext.md file.
+
+This file must cover:
+- Why this service exists (the problem it solves that simpler approaches cannot)
+- The key business rules enforced in the domain/service layer — quote the actual 
+  method or class that enforces each rule
+- User experience goals you can infer from the API design (response shapes, 
+  error formats, pagination, etc.)
+- Any SLA or performance hints visible in the code (timeouts, caching, async patterns)
+- Data sensitivity considerations visible in the code (logging redactions, 
+  GDPR-style patterns, audit trails)
+
+Format as clean Markdown. Ground every claim in actual code you can see.
+
+
+@workspace Analyse the entire codebase and generate a memory-bank/systemPatterns.md file.
+
+This is the most critical memory bank file — Copilot will use it to generate 
+all future code for this service. Be thorough and precise.
+
+The file must document:
+
+1. ARCHITECTURE LAYERS
+   - List each project/folder layer and its exact responsibility
+   - Show the dependency direction between layers
+   - Call out anything that violates clean layering (be honest)
+
+2. CORE DOMAIN ENTITIES
+   - Full property list for each entity with types
+   - Which entity is the aggregate root (if DDD is used)
+   - Any value objects or enums
+
+3. DESIGN PATTERNS IN USE
+   - For each pattern (Result, Repository, CQRS, Mediator, Decorator, etc.):
+     * Name the pattern
+     * Show the actual interface or base class used
+     * Show a real usage example from the codebase
+
+4. NAMING CONVENTIONS TABLE
+   - Artefact type | Convention | Real example from this codebase
+
+5. ERROR HANDLING STRATEGY
+   - How business errors are represented and propagated
+   - How HTTP error responses are shaped
+   - Where the global handler lives
+
+6. DEPENDENCY INJECTION REGISTRATIONS
+   - List all service, repository, and infrastructure registrations from Program.cs 
+     or DI extension methods
+
+Format as clean Markdown with code blocks for all code examples. 
+Use actual class and method names from this codebase — never invent examples.
+
+
+@workspace Analyse the codebase and generate a memory-bank/techContext.md file.
+
+The file must document:
+
+1. TECHNOLOGY STACK TABLE
+   - Layer | Technology | Version (from .csproj files)
+
+2. PROJECT STRUCTURE
+   - Reproduce the actual folder/project structure as an ASCII tree
+   - One-line description of each project's responsibility
+
+3. API ENDPOINTS TABLE
+   - Method | Route | Auth required | Request DTO | Response DTO | Description
+   - Infer from controller attributes and action signatures
+
+4. DATABASE SCHEMA
+   - Table name, columns, types, nullability — inferred from EF Core entity 
+     configurations and migrations
+   - Foreign keys and indexes
+
+5. EF CORE CONVENTIONS
+   - How entity configurations are structured (annotations vs IEntityTypeConfiguration)
+   - Any global query filters, soft delete patterns, audit fields
+   - Migration naming convention if visible
+
+6. CONFIGURATION STRUCTURE
+   - List all configuration keys used (from IOptions<T>, IConfiguration["key"], etc.)
+   - Show the appsettings.json structure (keys only, no real values)
+
+7. LOGGING STANDARDS
+   - What logger is used
+   - Any structured logging fields always included
+   - What is and is not logged (PII handling if visible)
+
+Use actual names from the code. For versions, read the .csproj PackageReference elements.
+
+
+
+@workspace Analyse the codebase and generate a memory-bank/activeContext.md file.
+
+This file tracks current state. Generate it based on what you can observe:
+
+1. CURRENT STATUS — infer from the code maturity 
+   (e.g. "Production service — all core features implemented")
+
+2. OPEN QUESTIONS / TECHNICAL DEBT — list anything you observe that looks like:
+   - TODO / FIXME / HACK comments in the code
+   - Hardcoded values that should be configuration
+   - Missing tests for implemented features
+   - Inconsistencies in patterns across the codebase
+   - Placeholder or stub implementations
+
+3. RECENT ARCHITECTURE DECISIONS — infer from the code structure what deliberate 
+   decisions were made (e.g. "Result pattern adopted — all services return Result<T>")
+   Format each as: Decision name, what was decided, likely rationale
+
+4. KNOWN CONSTRAINTS — document any constraints visible in validation rules, 
+   domain logic, or comments
+
+Leave the "Current Focus" section blank with a TODO placeholder — 
+the developer will fill this in.
+
+
+@workspace Analyse the codebase and generate a memory-bank/progress.md file.
+
+1. IMPLEMENTATION STATUS — go through each logical feature area of this service 
+   and mark it as:
+   - ✅ Implemented (class/method exists and appears complete)
+   - ⚠️ Partial (class exists but has stubs, TODOs, or missing test coverage)
+   - ❌ Missing (expected by the architecture but not found)
+
+   Cover: Domain entities, Repositories, Services, Controllers, Validators, 
+   DTOs, AutoMapper profiles, Unit tests, Integration tests, Middleware, 
+   Health checks, Swagger/OpenAPI setup
+
+2. TEST COVERAGE GAPS — list any service methods, controller actions, or 
+   domain rules that have no corresponding test
+
+3. BUG / ISSUE LOG — extract any TODO, FIXME, or HACK comments from the code 
+   and list them here with file and line reference
+
+4. DEPLOYMENT NOTES — infer current deployment state from any environment-specific 
+   config, launchSettings.json, or Dockerfile if present
+
+Format as Markdown with checkboxes for incomplete items.
+
+
+
+@workspace Based on everything you have analysed about this codebase, generate 
+a .github/copilot-instructions.md file that will serve as the master Copilot 
+configuration for this service.
+
+The file must:
+
+1. Instruct Copilot to read all memory-bank/ files at the start of every session 
+   and confirm with [MEMORY BANK: ACTIVE]
+
+2. List the NON-NEGOTIABLE architecture rules specific to this codebase 
+   (e.g. Result pattern, immutability rules, layer boundaries)
+
+3. Include the naming conventions table specific to this codebase
+
+4. Include the band/scoring calculation rules or other critical domain algorithms 
+   exactly as implemented
+
+5. Include security rules (auth requirements, PII logging rules, secret handling)
+
+6. Describe code generation preferences (async patterns, cancellation tokens, 
+   XML docs, test naming)
+
+7. Include memory bank update instructions — when and how to update each file
+
+Ground every rule in what you actually observed in the codebase. 
+Do not add rules that aren't evidenced by the code.
+
+
+@workspace I have just generated memory bank files in memory-bank/. 
+Please review all of them against the actual codebase and report:
+
+1. Any factual errors (wrong class names, incorrect patterns, wrong DB column types)
+2. Any important patterns or rules that were missed
+3. Any inconsistencies between memory bank files
+4. Any places where the memory bank documents the ideal but the code does something different
+
+Be critical — the goal is accuracy, not flattery.
+
+
